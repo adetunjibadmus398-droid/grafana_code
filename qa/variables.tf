@@ -57,3 +57,49 @@ variable "tags" {
 
 
 #### variables to create QA VPC-Peering"
+
+
+variable "auto_accept" {
+  type        = bool
+  description = "Automatically accept the peering (both VPCs need to be in the same AWS account)"
+}
+
+
+variable "requestor_allow_remote_vpc_dns_resolution" {
+  type        = bool
+  description = "Allow requestor VPC to resolve public DNS hostnames to private IP addresses when queried from instances in the acceptor VPC"
+}
+
+
+variable "acceptor_allow_remote_vpc_dns_resolution" {
+  type        = bool
+  default     = true
+  description = "Allow acceptor VPC to resolve public DNS hostnames to private IP addresses when queried from instances in the requestor VPC"
+}
+
+
+variable "create_timeout" {
+  type        = string
+  description = "VPC peering connection create timeout. For more details, see https://www.terraform.io/docs/configuration/resources.html#operation-timeouts"
+}
+
+variable "update_timeout" {
+  type        = string
+  description = "VPC peering connection update timeout. For more details, see https://www.terraform.io/docs/configuration/resources.html#operation-timeouts"
+}
+
+variable "delete_timeout" {
+  type        = string
+  description = "VPC peering connection delete timeout. For more details, see https://www.terraform.io/docs/configuration/resources.html#operation-timeouts"
+}
+
+
+variable "tag" {
+  type = map(string)
+}
+
+
+variable "acceptor_vpc_id" {
+  type        = string
+  description = "Acceptor VPC ID"
+}

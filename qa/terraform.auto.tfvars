@@ -24,3 +24,19 @@ tags = {
   ManagedBy    = "Terraform"
   Organization = "Launch Legends"
 }
+
+
+###TF vars for vpc peering connection"
+
+
+auto_accept                               = true
+requestor_allow_remote_vpc_dns_resolution = true
+acceptor_allow_remote_vpc_dns_resolution  = true
+acceptor_vpc_id                           = "vpc-04c90232f7a7dacdb"
+create_timeout                            = "5m"
+update_timeout                            = "5m"
+delete_timeout                            = "10m"
+
+tag = {
+  Name = "VPC Peering between DEV and QA"
+}
