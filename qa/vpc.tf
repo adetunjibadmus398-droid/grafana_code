@@ -1,5 +1,5 @@
 module "vpc" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//vpc/modules/vpc?ref=vpc-v0.1.0"
+  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//vpc/modules/vpc?ref=vpc-v0.1.7"
 
   name = var.name
   cidr = var.cidr

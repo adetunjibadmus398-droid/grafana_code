@@ -97,9 +97,3 @@ variable "delete_timeout" {
 variable "tag" {
   type = map(string)
 }
-
-
-variable "acceptor_vpc_id" {
-  type        = string
-  description = "Acceptor VPC ID"
-}
