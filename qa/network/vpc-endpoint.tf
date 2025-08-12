@@ -11,16 +11,19 @@ module "vpc_endpoint" {
       }
     },
     qa-ssm-endpoint = {
-      service    = "ssm"
-      subnet_ids = module.vpc.private_subnets
+      service            = "ssm"
+      subnet_ids         = module.vpc.private_subnets
+      security_group_ids = [module.interface_endpoint_security_group.security_group_id]
     },
     qa-ec2messages-endpoint = {
-      service    = "ec2messages"
-      subnet_ids = module.vpc.private_subnets
+      service            = "ec2messages"
+      subnet_ids         = module.vpc.private_subnets
+      security_group_ids = [module.interface_endpoint_security_group.security_group_id]
     },
     qa-ssmmessages-endpoint = {
-      service    = "ssmmessages"
-      subnet_ids = module.vpc.private_subnets
+      service            = "ssmmessages"
+      subnet_ids         = module.vpc.private_subnets
+      security_group_ids = [module.interface_endpoint_security_group.security_group_id]
     }
   }
 }
