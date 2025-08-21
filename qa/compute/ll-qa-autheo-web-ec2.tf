@@ -7,8 +7,13 @@ module "ec2_instance" {
   key_name               = "qa-key"
   subnet_id              = "subnet-08a0a9f626dbd7b4c"
   vpc_security_group_ids = [module.autheo_ec2_sg.security_group_id]
+  ami                    = data.aws_ami.amazon_linux.id
 
-  create_security_group  =  false
+  iam_role_use_name_prefix = false
+
+  iam_role_name  = "ll-qa-autheo-web-role"
+
+  create_security_group = false
 
   tags = {
     Name        = "ll-qa-autheo"
@@ -67,9 +72,10 @@ resource "aws_iam_policy" "custom" {
 module "autheo_ec2_sg" {
   source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//security_group?ref=security_group-v0.1.0"
 
-  name        = "ll-qa-autheo-web-sg"
-  description = "Security group for ll-qa-autheo-web- instance"
-  vpc_id      = "vpc-0115160920b34e91b"
+  name            = "ll-qa-autheo-web-sg"
+  description     = "Security group for ll-qa-autheo-web- instance"
+  vpc_id          = "vpc-0115160920b34e91b"
+  use_name_prefix = false
 
   ingress_with_cidr_blocks = [
     {
@@ -78,6 +84,15 @@ module "autheo_ec2_sg" {
       protocol    = "tcp"
       description = "Allow SSH access from jenkins server"
       cidr_blocks = "10.10.1.234/32"
+    }
+  ]
+  egress_with_cidr_blocks = [
+    {
+      from_port   = 0
+      to_port     = 0
+      protocol    = "tcp"
+      description = "User-service ports (ipv4)"
+      cidr_blocks = "0.0.0.0/0"
     },
   ]
 }
