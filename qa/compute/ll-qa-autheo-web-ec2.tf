@@ -1,0 +1,83 @@
+module "ec2_instance" {
+  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//ec2?ref=ec2-v0.1.0"
+
+  name = "ll-qa-autheo-web"
+
+  instance_type          = "t3.large"
+  key_name               = "qa-key"
+  subnet_id              = "subnet-08a0a9f626dbd7b4c"
+  vpc_security_group_ids = [module.autheo_ec2_sg.security_group_id]
+
+  create_security_group  =  false
+
+  tags = {
+    Name        = "ll-qa-autheo"
+    Environment = "qa"
+    App         = "Autheo"
+    Project     = "Autheo"
+    ManagedBy   = "Terraform"
+    CostCenter  = "QA001"
+  }
+
+  create_iam_instance_profile = true
+  iam_role_description        = "IAM role for EC2 instance"
+  iam_role_policies = {
+    AmazonSSMManagedInstanceCore = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+    CustomS3Policy               = aws_iam_policy.custom.arn
+
+  }
+
+  user_data = <<-EOF
+              #!/bin/bash
+              cd /root
+              aws s3 cp s3://qa-operations-ll/scripts/user-data/authero_web_user_data.sh .
+              chmod +x authero_web_user_data.sh
+              ./authero_web_user_data.sh
+              # Your installation and configuration commands here
+              EOF
+}
+
+resource "aws_iam_policy" "custom" {
+  name        = "ll-qa-autheo-s3-read-policy"
+  description = "A custom policy for specific S3 access"
+
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = [
+          "s3:GetObject",
+          "s3:ListBucket",
+          "s3:GetBucketLocation"
+        ],
+        Resource = [
+          "arn:aws:s3:::qa-operations-ll",
+          "arn:aws:s3:::qa-operations-ll/*"
+        ]
+      }
+    ]
+  })
+}
+
+
+
+
+
+module "autheo_ec2_sg" {
+  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//security_group?ref=security_group-v0.1.0"
+
+  name        = "ll-qa-autheo-web-sg"
+  description = "Security group for ll-qa-autheo-web- instance"
+  vpc_id      = "vpc-0115160920b34e91b"
+
+  ingress_with_cidr_blocks = [
+    {
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      description = "Allow SSH access from jenkins server"
+      cidr_blocks = "10.10.1.234/32"
+    },
+  ]
+}
