@@ -11,7 +11,7 @@ module "ec2_instance" {
 
   iam_role_use_name_prefix = false
 
-  iam_role_name  = "ll-qa-autheo-web-role"
+  iam_role_name = "ll-qa-autheo-web-role"
 
   create_security_group = false
 
