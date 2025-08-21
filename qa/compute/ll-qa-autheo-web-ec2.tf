@@ -90,7 +90,7 @@ module "autheo_ec2_sg" {
     {
       from_port   = 0
       to_port     = 0
-      protocol    = "tcp"
+      protocol    = "-1"
       description = "User-service ports (ipv4)"
       cidr_blocks = "0.0.0.0/0"
     },
