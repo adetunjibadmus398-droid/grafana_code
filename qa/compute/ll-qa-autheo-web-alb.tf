@@ -10,10 +10,19 @@ module "alb" {
   security_groups = [module.autheo_alb_sg.security_group_id]
 
   listeners = {
+    ex-http-https-redirect = {
+      port     = 80
+      protocol = "HTTP"
+      redirect = {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
+    }
     ex-https = {
       port            = 443
       protocol        = "HTTPS"
-      certificate_arn = "arn:aws:acm:us-east-1:134400980050:certificate/fd8d59d6-1e25-4b10-8d83-721809c51858"
+      certificate_arn = aws_acm_certificate.qa_autheo_cert.arn
 
       forward = {
         target_group_key = "ex-instance"
@@ -56,6 +65,13 @@ module "autheo_alb_sg" {
       protocol    = "tcp"
       description = "HTTPS web traffic"
       cidr_blocks = "0.0.0.0/0"
+    },
+    {
+      from_port   = 80
+      to_port     = 80
+      protocol    = "tcp"
+      description = "HTTP web traffic"
+      cidr_blocks = "0.0.0.0/0"
     }
   ]
   egress_with_cidr_blocks = [
@@ -82,8 +98,3 @@ resource "aws_acm_certificate" "qa_autheo_cert" {
 
 }
 
-
-import {
-  to = aws_acm_certificate.qa_autheo_cert
-  id = "arn:aws:acm:us-east-1:134400980050:certificate/fd8d59d6-1e25-4b10-8d83-721809c51858"
-}
