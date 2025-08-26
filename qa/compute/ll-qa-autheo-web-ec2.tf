@@ -86,6 +86,17 @@ module "autheo_ec2_sg" {
       cidr_blocks = "10.10.1.234/32"
     }
   ]
+
+  ingress_with_source_security_group_id = [
+    {
+      from_port                = 80
+      to_port                  = 80
+      protocol                 = "tcp"
+      description              = "Allow http access from ALB"
+      source_security_group_id = module.autheo_alb_sg.security_group_id
+    }
+  ]
+
   egress_with_cidr_blocks = [
     {
       from_port   = 0
