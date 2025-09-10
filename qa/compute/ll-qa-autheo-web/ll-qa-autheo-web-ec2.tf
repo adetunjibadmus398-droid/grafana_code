@@ -7,11 +7,15 @@ module "ec2_instance" {
   key_name               = "qa-key"
   subnet_id              = "subnet-08a0a9f626dbd7b4c"
   vpc_security_group_ids = [module.autheo_ec2_sg.security_group_id]
-  ami                    = data.aws_ami.amazon_linux.id
+  ami                    = "ami-05ffe3c48a9991133"
 
   iam_role_use_name_prefix = false
 
   iam_role_name = "ll-qa-autheo-web-role"
+
+  root_block_device = {
+    size = 100
+  }
 
   create_security_group = false
 
@@ -84,6 +88,13 @@ module "autheo_ec2_sg" {
       protocol    = "tcp"
       description = "Allow SSH access from jenkins server"
       cidr_blocks = "10.10.1.234/32"
+    },
+    {
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      description = "Allow SSH access from jenkins server"
+      cidr_blocks = "10.10.101.52/32"
     }
   ]
 
