@@ -88,7 +88,7 @@ module "did_alb_sg" {
 
 
 resource "aws_acm_certificate" "qa_did_cert" {
-  domain_name       = "qa.did.com"
+  domain_name       = "didqa.autheo.com"
   validation_method = "DNS"
 
   options {
