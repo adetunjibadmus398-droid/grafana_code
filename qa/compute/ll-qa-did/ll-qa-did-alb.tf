@@ -1,7 +1,7 @@
 module "alb" {
   source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//alb?ref=alb-v0.1.0"
 
-  name    = "ll-qa-did-alb"
+  name    = "ll-qa-did-web-alb"
   vpc_id  = data.aws_vpc.existing.id
   subnets = data.aws_subnets.public.ids
 
