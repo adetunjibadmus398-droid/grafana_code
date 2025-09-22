@@ -34,7 +34,7 @@ module "alb" {
     ex-instance = {
       name        = "ll-qa-did-tg"
       protocol    = "HTTP"
-      port        = 80
+      port        = 8002
       target_type = "instance"
       target_id   = module.ec2_instance.id
     }
@@ -69,6 +69,13 @@ module "did_alb_sg" {
     {
       from_port   = 80
       to_port     = 80
+      protocol    = "tcp"
+      description = "HTTP web traffic"
+      cidr_blocks = "0.0.0.0/0"
+    },
+    {
+      from_port   = 8002
+      to_port     = 8002
       protocol    = "tcp"
       description = "HTTP web traffic"
       cidr_blocks = "0.0.0.0/0"
