@@ -28,6 +28,13 @@ module "alb" {
         target_group_key = "ex-instance"
       }
     }
+    ex-http = {
+      port            = 8085
+      protocol        = "HTTP"
+      forward = {
+        target_group_key = "ex-instance"
+      }
+    }
   }
 
   target_groups = {
