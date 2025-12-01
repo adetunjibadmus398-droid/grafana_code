@@ -18,7 +18,7 @@ enable_nat_gateway = true
 single_nat_gateway = true
 
 tags = {
-  CostCenter   = "QA001"
+  CostCenter   = "PROD001"
   Terraform    = "true"
   Environment  = "prod"
   ManagedBy    = "Terraform"

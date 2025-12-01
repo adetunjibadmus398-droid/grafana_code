@@ -1,0 +1,119 @@
+---
+- name: Build Brave Browser v1.84.132
+  hosts: windows
+  gather_facts: yes
+  
+  vars:
+    base_dir: "{{ ansible_env.USERPROFILE }}\\brave-browser-build"
+    vs_path: "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community"
+    sdk_path: "C:\\Program Files (x86)\\Windows Kits\\10"
+    atl_source: "{{ vs_path }}\\VC\\Tools\\MSVC\\14.44.35207\\atlmfc\\include\\atlbase.h"
+    atl_target: "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\BuildTools\\VC\\Auxiliary\\VS\\include\\atlbase.h"
+  
+  tasks:
+    - name: Check if Visual Studio is installed
+      win_stat:
+        path: "{{ vs_path }}\\VC\\Tools\\MSVC"
+      register: vs_installed
+      
+    - name: Fail if Visual Studio is not installed
+      fail:
+        msg: >
+          Visual Studio 2022 Community is required but not found.
+          Please install Visual Studio 2022 Community with the following components:
+          - Desktop development with C++
+          - Windows 10/11 SDK
+          - ATL for latest build (x86 and x64)
+      when: not vs_installed.stat.exists
+      
+    - name: Check if Windows SDK is installed
+      win_stat:
+        path: "{{ sdk_path }}\\include\\10.0.19041.0"
+      register: sdk_installed
+      
+    - name: Fail if Windows SDK is not installed
+      fail:
+        msg: >
+          Windows SDK 10.0.19041.0 is required but not found.
+          Please install Windows SDK from Visual Studio Installer.
+      when: not sdk_installed.stat.exists
+      
+    - name: Create base directory
+      win_file:
+        path: "{{ base_dir }}"
+        state: directory
+        
+    - name: Create ATL headers directory
+      win_file:
+        path: "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\BuildTools\\VC\\Auxiliary\\VS\\include"
+        state: directory
+      become: yes
+      
+    - name: Create symbolic link for ATL headers
+      win_command: >
+        cmd.exe /c mklink "{{ atl_target }}" "{{ atl_source }}"
+      args:
+        creates: "{{ atl_target }}"
+      become: yes
+      ignore_errors: yes
+      
+    - name: Clone Brave Browser repository
+      win_shell: |
+        cd {{ base_dir }}
+        git clone https://github.com/brave/brave-browser.git .
+      args:
+        creates: "{{ base_dir }}\\README.md"
+        
+    - name: Checkout specific release tag
+      win_shell: |
+        cd {{ base_dir }}
+        git checkout v1.84.132
+        
+    - name: Create src/brave directory
+      win_file:
+        path: "{{ base_dir }}\\src\\brave"
+        state: directory
+        
+    - name: Clone brave-core repository
+      win_shell: |
+        cd {{ base_dir }}
+        git clone https://github.com/brave/brave-core.git src\\brave
+      args:
+        creates: "{{ base_dir }}\\src\\brave\\README.md"
+        
+    - name: Checkout correct brave-core commit
+      win_shell: |
+        cd {{ base_dir }}\\src\\brave
+        git checkout 9d412ec0f22e810027b406bf670b58978576f735
+        
+    - name: Run npm install
+      win_shell: |
+        cd {{ base_dir }}\\src\\brave
+        npm install
+        
+    - name: Initialize build environment
+      win_shell: |
+        cd {{ base_dir }}\\src\\brave
+        npm run init
+      register: init_result
+      failed_when: init_result.rc != 0
+      
+    - name: Build Brave Browser
+      win_shell: |
+        cd {{ base_dir }}\\src\\brave
+        npm run build
+      register: build_result
+      failed_when: build_result.rc != 0
+      
+    - name: Check if build was successful
+      win_stat:
+        path: "{{ base_dir }}\\src\\out\\Component\\brave.exe"
+      register: brave_exe
+      
+    - name: Display build result
+      debug:
+        msg: >
+          Build {{ 'succeeded' if brave_exe.stat.exists else 'failed' }}.
+          {% if brave_exe.stat.exists %}
+          Brave Browser executable is located at: {{ base_dir }}\\src\\out\\Component\\brave.exe
+          {% endif %}

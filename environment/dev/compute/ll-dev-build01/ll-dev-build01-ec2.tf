@@ -1,20 +1,20 @@
 module "ec2_instance" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//ec2?ref=ec2-v0.1.0"
+  source = "C:/repos/autheo-network/launchlegends-aws-terraform-modules/ec2?ref=ec2-v0.1.0"
 
   name = "ll-dev-build01"
 
   instance_type          = "t3.large"
   key_name               = "dev-key"
-  subnet_id              = "subnet-08a0a9f626dbd7b4c"
-  vpc_security_group_ids = [module.did_ec2_sg.security_group_id]
-  ami                    = "ami-05ffe3c48a9991133"
+  subnet_id              = "subnet-0af057f25b30097a5"
+  vpc_security_group_ids = [module.build01_ec2_sg.security_group_id]
+  ami                    = "ami-0f9c6511313201a5b"
 
   iam_role_use_name_prefix = false
 
   iam_role_name = "ll-dev-build01-role"
 
   root_block_device = {
-    size = 100
+    size = 500
   }
 
   create_security_group = false
@@ -95,11 +95,11 @@ resource "aws_iam_policy" "custom" {
 
 
 module "build01_ec2_sg" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//security_group?ref=security_group-v0.1.0"
+  source = "C:/repos/autheo-network/launchlegends-aws-terraform-modules/security_group?ref=security_group-v0.1.0"
 
   name            = "ll-dev-build01-sg"
   description     = "Security group for ll-dev-build01-web- instance"
-  vpc_id          = "vpc-0115160920b34e91b"
+  vpc_id          = "vpc-04c90232f7a7dacdb"
   use_name_prefix = false
 
   ingress_with_cidr_blocks = [
@@ -114,43 +114,43 @@ module "build01_ec2_sg" {
       from_port   = 5002
       to_port     = 5002
       protocol    = "tcp"
-      description = "Allow Web access"
-      cidr_blocks = "0.0.0.0/0"
+      description = "Allow VPN Web access"
+      cidr_blocks = "10.10.0.0/16"
     },
     {
       from_port   = 9090
       to_port     = 9090
       protocol    = "tcp"
-      description = "Allow Web access"
-      cidr_blocks = "0.0.0.0/0"
+      description = "Allow VPN Web access"
+      cidr_blocks = "10.10.0.0/16"
     },
     {
       from_port   = 8002
       to_port     = 8002
       protocol    = "tcp"
-      description = "Allow Web access"
-      cidr_blocks = "0.0.0.0/0"
+      description = "Allow VPN Web access"
+      cidr_blocks = "10.10.0.0/16"
     },
     {
       from_port   = 13001
       to_port     = 13001
       protocol    = "tcp"
       description = "Allow web access VPN"
-      cidr_blocks = "10.12.0.0/22"
+      cidr_blocks = "10.10.0.0/16"
     },
     {
       from_port   = 9092
       to_port     = 9092
       protocol    = "tcp"
-      description = "Allow Web access"
-      cidr_blocks = "0.0.0.0/0"
+      description = "Allow VPN Web access"
+      cidr_blocks = "10.10.0.0/16"
     },
     {
       from_port   = 3004
       to_port     = 3004
       protocol    = "tcp"
-      description = "Allow Web access"
-      cidr_blocks = "0.0.0.0/0"
+      description = "Allow VPN Web access"
+      cidr_blocks = "10.10.0.0/16"
     },
     {
       from_port   = 0
@@ -163,35 +163,31 @@ module "build01_ec2_sg" {
       from_port   = 9091
       to_port     = 9091
       protocol    = "tcp"
-      description = "Allow Web access"
-      cidr_blocks = "0.0.0.0/0"
+      description = "Allow VPN Web access"
+      cidr_blocks = "10.10.0.0/16"
     },
     {
       from_port   = 30083 
       to_port     = 30083
       protocol    = "tcp"
-      description = "Allow Web access"
-      cidr_blocks = "0.0.0.0/0"
+      description = "Allow VPN Web access"
+      cidr_blocks = "10.10.0.0/16"
+    },
+        {
+      from_port   = 3389 
+      to_port     = 3389
+      protocol    = "tcp"
+      description = "Allow VPN RDP access"
+      cidr_blocks = "10.10.0.0/16"
     }
   ]
-
-  ingress_with_source_security_group_id = [
-    {
-      from_port                = 80
-      to_port                  = 80
-      protocol                 = "tcp"
-      description              = "Allow http access from ALB"
-      source_security_group_id = module.did_alb_sg.security_group_id
-    }
-  ]
-
+  # Egress rule to allow all outbound traffic
   egress_with_cidr_blocks = [
     {
       from_port   = 0
       to_port     = 0
       protocol    = "-1"
-      description = "User-service ports (ipv4)"
       cidr_blocks = "0.0.0.0/0"
-    },
+    }
   ]
 }
