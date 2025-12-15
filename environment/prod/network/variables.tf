@@ -55,3 +55,20 @@ variable "tags" {
   type        = map(string)
 }
 
+variable "database_subnets" {
+  description = "A list of database subnets inside the VPC"
+  type        = list(string)
+  default     = []
+}
+
+variable "database_subnet_names" {
+  description = "Explicit values to use in the Name tag on database subnets"
+  type        = list(string)
+  default     = []
+}
+
+variable "create_database_subnet_group" {
+  description = "Controls if database subnet group should be created (requires database_subnets)"
+  type        = bool
+  default     = false
+}

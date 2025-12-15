@@ -1,5 +1,5 @@
 module "interface_endpoint_security_group" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//security_group?ref=security_group-v0.1.0"
+  source = "git::https://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//security_group?ref=security_group-v0.1.0"
 
   name        = "interface_endpoint_security_group"
   description = "Security group for interface_endpoint_security_group with HTTPS ports open within VPC"
