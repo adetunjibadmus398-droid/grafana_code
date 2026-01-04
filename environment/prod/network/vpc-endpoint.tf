@@ -1,15 +1,15 @@
 module "vpc_endpoint" {
   source = "git::https://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//vpc/modules/vpc-endpoint?ref=vpc-v0.1.7"
-  
+
   vpc_id = module.vpc.vpc_id
-  
+
   endpoints = {
     # Gateway Endpoint (FREE)
     s3 = {
-      service         = "s3"
-      service_type    = "Gateway"
+      service      = "s3"
+      service_type = "Gateway"
       route_table_ids = [
-        data.aws_route_table.private.route_table_id, 
+        data.aws_route_table.private.route_table_id,
         data.aws_route_table.public.route_table_id
       ]
       tags = {
@@ -20,7 +20,7 @@ module "vpc_endpoint" {
     # ========================================
     # CRITICAL FOR EKS 
     # ========================================
-    
+
     # STS - CRITICAL for IAM authentication (IRSA)
     sts = {
       service             = "sts"
@@ -76,7 +76,7 @@ module "vpc_endpoint" {
       }
     }
 
-  
+
     # SSM - For Session Manager access
     ssm = {
       service             = "ssm"

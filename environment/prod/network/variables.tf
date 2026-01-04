@@ -72,3 +72,61 @@ variable "create_database_subnet_group" {
   type        = bool
   default     = false
 }
+
+variable "dev_vpc_name" {
+  description = "Name of the DEV VPC to peer with"
+  type        = string
+  default     = "dev-vpc"
+}
+
+variable "dev_vpc_id" {
+  type        = string
+  description = "Dev VPC ID (from dev account)"
+}
+
+variable "dev_account_id" {
+  type        = string
+  description = "Dev AWS Account ID"
+}
+
+#### variables to create PROD VPC-Peering"
+
+
+variable "auto_accept" {
+  type        = bool
+  description = "Automatically accept the peering (both VPCs need to be in the same AWS account)"
+}
+
+
+variable "requestor_allow_remote_vpc_dns_resolution" {
+  type        = bool
+  description = "Allow requestor VPC to resolve public DNS hostnames to private IP addresses when queried from instances in the acceptor VPC"
+}
+
+
+variable "acceptor_allow_remote_vpc_dns_resolution" {
+  type        = bool
+  default     = true
+  description = "Allow acceptor VPC to resolve public DNS hostnames to private IP addresses when queried from instances in the requestor VPC"
+}
+
+
+variable "create_timeout" {
+  type        = string
+  description = "VPC peering connection create timeout. For more details, see https://www.terraform.io/docs/configuration/resources.html#operation-timeouts"
+}
+
+variable "update_timeout" {
+  type        = string
+  description = "VPC peering connection update timeout. For more details, see https://www.terraform.io/docs/configuration/resources.html#operation-timeouts"
+}
+
+variable "delete_timeout" {
+  type        = string
+  description = "VPC peering connection delete timeout. For more details, see https://www.terraform.io/docs/configuration/resources.html#operation-timeouts"
+}
+
+
+variable "tag" {
+  type = map(string)
+}

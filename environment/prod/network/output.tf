@@ -130,13 +130,13 @@ output "database_subnet_group_name" {
 output "vpc_summary" {
   description = "Summary of VPC configuration"
   value = {
-    vpc_id              = module.vpc.vpc_id
-    vpc_cidr            = module.vpc.vpc_cidr_block
-    availability_zones  = var.azs
-    public_subnets      = length(module.vpc.public_subnets)
-    private_subnets     = length(module.vpc.private_subnets)
-    database_subnets    = try(length(module.vpc.database_subnets), 0)
-    nat_gateways        = var.single_nat_gateway ? 1 : length(var.azs)
-    vpc_endpoints       = try(length(keys(module.vpc_endpoint.endpoints)), 0)
+    vpc_id             = module.vpc.vpc_id
+    vpc_cidr           = module.vpc.vpc_cidr_block
+    availability_zones = var.azs
+    public_subnets     = length(module.vpc.public_subnets)
+    private_subnets    = length(module.vpc.private_subnets)
+    database_subnets   = try(length(module.vpc.database_subnets), 0)
+    nat_gateways       = var.single_nat_gateway ? 1 : length(var.azs)
+    vpc_endpoints      = try(length(keys(module.vpc_endpoint.endpoints)), 0)
   }
 }

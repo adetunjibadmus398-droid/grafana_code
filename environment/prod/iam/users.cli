@@ -1,2 +1,0 @@
-aws iam create-user --user-name kyc-encryption-signing-user
-aws iam create-access-key --user-name kyc-encryption-signing-user

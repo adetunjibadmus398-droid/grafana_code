@@ -4,14 +4,14 @@ module "vpc" {
   name = var.name
   cidr = var.cidr
 
-  azs                  = var.azs
-  private_subnets      = var.private_subnets
-  public_subnets       = var.public_subnets
-  database_subnets     = var.database_subnets  
-  
-  public_subnet_names  = var.public_subnet_names
-  private_subnet_names = var.private_subnet_names
-  database_subnet_names = var.database_subnet_names 
+  azs              = var.azs
+  private_subnets  = var.private_subnets
+  public_subnets   = var.public_subnets
+  database_subnets = var.database_subnets
+
+  public_subnet_names   = var.public_subnet_names
+  private_subnet_names  = var.private_subnet_names
+  database_subnet_names = var.database_subnet_names
 
   enable_nat_gateway = var.enable_nat_gateway
   single_nat_gateway = var.single_nat_gateway
@@ -25,13 +25,13 @@ module "vpc" {
 
   # EKS-specific tags for public subnets
   public_subnet_tags = {
-    "kubernetes.io/role/elb" = "1"
+    "kubernetes.io/role/elb"                   = "1"
     "kubernetes.io/cluster/autheo-prod-eks-01" = "shared"
   }
 
   # EKS-specific tags for private subnets
   private_subnet_tags = {
-    "kubernetes.io/role/internal-elb" = "1"
+    "kubernetes.io/role/internal-elb"          = "1"
     "kubernetes.io/cluster/autheo-prod-eks-01" = "shared"
   }
 
