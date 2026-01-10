@@ -1,7 +1,7 @@
 module "alb" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//alb?ref=alb-v0.1.0"
+  source = "C:/repos/autheo-network/launchlegends-aws-terraform-modules/alb?ref=alb-v0.1.0"
 
-  name    = "ll-qa-autheo-web-alb"
+  name    = "ll-prod-autheo-web-alb"
   vpc_id  = data.aws_vpc.existing.id
   subnets = data.aws_subnets.public.ids
 
@@ -22,7 +22,7 @@ module "alb" {
     ex-https = {
       port            = 443
       protocol        = "HTTPS"
-      certificate_arn = aws_acm_certificate.qa_autheo_cert.arn
+      certificate_arn = "arn:aws:acm:us-east-1:134857759015:certificate/6b234705-260f-4600-9641-7498af67f65c"
 
       forward = {
         target_group_key = "ex-instance"
@@ -32,7 +32,7 @@ module "alb" {
 
   target_groups = {
     ex-instance = {
-      name        = "ll-qa-autheo-web-tg"
+      name        = "ll-prod-autheo-web-tg"
       protocol    = "HTTP"
       port        = 80
       target_type = "instance"
@@ -41,20 +41,20 @@ module "alb" {
   }
 
   tags = {
-    Environment = "dev"
+    Environment = "prod"
     ManagedBy   = "Terraform"
     Project     = "Autheo"
-    Name        = "ll-qa-autheo-web-alb"
+    Name        = "ll-prod-autheo-web-alb"
   }
 }
 
 
 
 module "autheo_alb_sg" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//security_group?ref=security_group-v0.1.0"
+  source = "C:/repos/autheo-network/launchlegends-aws-terraform-modules/security_group?ref=security_group-v0.1.0"
 
-  name            = "ll-qa-autheo-web-alb-sg"
-  description     = "Security group for ll-qa-autheo-web-ALB"
+  name            = "ll-prod-autheo-web-alb-sg"
+  description     = "Security group for ll-prod-autheo-web-ALB"
   vpc_id          = data.aws_vpc.existing.id
   use_name_prefix = false
 
@@ -87,14 +87,14 @@ module "autheo_alb_sg" {
 
 
 
-resource "aws_acm_certificate" "qa_autheo_cert" {
-  domain_name       = "qa.autheo.com"
-  validation_method = "DNS"
+#resource "aws_acm_certificate" "qa_autheo_cert" {
+#  domain_name       = "qautheo.com"
+#  validation_method = "DNS"
+#
+#  options {
+#    certificate_transparency_logging_preference = "ENABLED"
+#    export                                      = "ENABLED"
+#  }
 
-  options {
-    certificate_transparency_logging_preference = "ENABLED"
-    export                                      = "DISABLED"
-  }
-
-}
+#}
 

@@ -6,12 +6,12 @@
 
 
 data "aws_vpc" "existing" {
-  id = "vpc-0115160920b34e91b"
+  id = "vpc-0eb0dc393870a214a"
 }
 
 data "aws_subnets" "public" {
   filter {
     name   = "subnet-id"
-    values = ["subnet-0113c087da239582a", "subnet-0597bf253f5a3e6e1"]
+    values = ["subnet-0712894115d985b9a", "subnet-0b03ea20cdc8c0346", "subnet-04ae651081b889d07"]
   }
-}
+ }

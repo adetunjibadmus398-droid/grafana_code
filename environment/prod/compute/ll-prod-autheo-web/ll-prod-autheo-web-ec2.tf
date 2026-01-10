@@ -1,17 +1,17 @@
 module "ec2_instance" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//ec2?ref=ec2-v0.1.0"
+  source = "C:/repos/autheo-network/launchlegends-aws-terraform-modules/ec2?ref=ec2-v0.1.0"
 
-  name = "ll-qa-autheo-web"
+  name = "ll-prod-autheo-web"
 
   instance_type          = "t3.large"
-  key_name               = "qa-key"
+  key_name               = "prod-key"
   subnet_id              = "subnet-08a0a9f626dbd7b4c"
   vpc_security_group_ids = [module.autheo_ec2_sg.security_group_id]
-  ami                    = "ami-05ffe3c48a9991133"
+  ami                    = "ami-07ff62358b87c7116"
 
   iam_role_use_name_prefix = false
 
-  iam_role_name = "ll-qa-autheo-web-role"
+  iam_role_name = "ll-prod-autheo-web-role"
 
   root_block_device = {
     size = 100
@@ -20,12 +20,12 @@ module "ec2_instance" {
   create_security_group = false
 
   tags = {
-    Name        = "ll-qa-autheo"
-    Environment = "qa"
+    Name        = "ll-prod-autheo"
+    Environment = "prod"
     App         = "Autheo"
     Project     = "Autheo"
     ManagedBy   = "Terraform"
-    CostCenter  = "QA001"
+    CostCenter  = "PROD001"
   }
 
   create_iam_instance_profile = true
@@ -39,15 +39,18 @@ module "ec2_instance" {
   user_data = <<-EOF
               #!/bin/bash
               cd /root
-              aws s3 cp s3://qa-operations-ll/scripts/user-data/authero_web_user_data.sh .
+              aws s3 cp s3://prod-operations-ll/scripts/user-data/authero_web_user_data.sh .
               chmod +x authero_web_user_data.sh
               ./authero_web_user_data.sh
               # Your installation and configuration commands here
+              yum install -y nginx
+              aws s3 cp s3://prod-operations-ll/scripts/autheoweb/restart_app.sh /usr/share/nginx
+              chmod 744 /usr/share/nginx/restart_app.sh
               EOF
 }
 
 resource "aws_iam_policy" "custom" {
-  name        = "ll-qa-autheo-s3-read-policy"
+  name        = "ll-prod-autheo-s3-read-policy"
   description = "A custom policy for specific S3 access"
 
   policy = jsonencode({
@@ -61,8 +64,8 @@ resource "aws_iam_policy" "custom" {
           "s3:GetBucketLocation"
         ],
         Resource = [
-          "arn:aws:s3:::qa-operations-ll",
-          "arn:aws:s3:::qa-operations-ll/*"
+          "arn:aws:s3:::prod-operations-ll",
+          "arn:aws:s3:::prod-operations-ll/*"
         ]
       }
     ]
@@ -74,10 +77,10 @@ resource "aws_iam_policy" "custom" {
 
 
 module "autheo_ec2_sg" {
-  source = "git::ssh://git@github.com/autheo-network/launchlegends-aws-terraform-modules.git//security_group?ref=security_group-v0.1.0"
+  source = "C:/repos/autheo-network/launchlegends-aws-terraform-modules/security_group?ref=security_group-v0.1.0"
 
-  name            = "ll-qa-autheo-web-sg"
-  description     = "Security group for ll-qa-autheo-web- instance"
+  name            = "ll-prod-autheo-web-sg"
+  description     = "Security group for ll-prod-autheo-web- instance"
   vpc_id          = "vpc-0115160920b34e91b"
   use_name_prefix = false
 
