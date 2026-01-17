@@ -5,7 +5,7 @@ module "ec2_instance" {
 
   instance_type          = "t3.large"
   key_name               = "prod-key"
-  subnet_id              = "subnet-08a0a9f626dbd7b4c"
+  subnet_id              = "subnet-0712894115d985b9a"
   vpc_security_group_ids = [module.autheo_ec2_sg.security_group_id]
   ami                    = "ami-07ff62358b87c7116"
 
@@ -81,7 +81,7 @@ module "autheo_ec2_sg" {
 
   name            = "ll-prod-autheo-web-sg"
   description     = "Security group for ll-prod-autheo-web- instance"
-  vpc_id          = "vpc-0115160920b34e91b"
+  vpc_id          = "vpc-0eb0dc393870a214a"
   use_name_prefix = false
 
   ingress_with_cidr_blocks = [
