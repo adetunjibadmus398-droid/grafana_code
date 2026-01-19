@@ -8,14 +8,14 @@ variable "vpc_id" {
   type        = string
 }
 
+variable "vpc_cidr" {
+  description = "VPC CIDR block"
+  type        = string
+}
+
 variable "private_subnet_ids" {
   description = "List of private subnet IDs"
   type        = list(string)
-}
-
-variable "security_group_id" {
-  description = "Security group ID for VPC endpoints"
-  type        = string
 }
 
 variable "aws_region" {

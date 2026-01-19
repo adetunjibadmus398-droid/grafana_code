@@ -1,3 +1,8 @@
+output "security_group_id" {
+  description = "VPC Endpoints security group ID"
+  value       = module.sg_vpc_endpoints.security_group_id
+}
+
 output "ecr_api_endpoint_id" {
   description = "ECR API VPC endpoint ID"
   value       = aws_vpc_endpoint.ecr_api.id
