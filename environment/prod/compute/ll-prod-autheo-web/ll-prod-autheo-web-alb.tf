@@ -36,7 +36,29 @@ module "alb" {
       protocol    = "HTTP"
       port        = 80
       target_type = "instance"
-      target_id   = module.ec2_instance.id
+      target_id   = module.ec2_instance_az1.id  # Keep this - ALB module handles first instance
+
+      # Enhanced health check
+      health_check = {
+        enabled             = true
+        interval            = 30
+        path                = "/"
+        port                = "traffic-port"
+        healthy_threshold   = 2
+        unhealthy_threshold = 3
+        timeout             = 10
+        protocol            = "HTTP"
+        matcher             = "200-399"
+      }
+
+      # Stickiness
+      stickiness = {
+        enabled         = true
+        cookie_duration = 86400
+        type            = "lb_cookie"
+      }
+
+      deregistration_delay = 30
     }
   }
 
@@ -48,7 +70,13 @@ module "alb" {
   }
 }
 
-
+# Register SECOND instance (AZ2) with target group
+# First instance (AZ1) is registered by the module via target_id above
+resource "aws_lb_target_group_attachment" "az2" {
+  target_group_arn = module.alb.target_groups["ex-instance"].arn
+  target_id        = module.ec2_instance_az2.id
+  port             = 80
+}
 
 module "autheo_alb_sg" {
   source = "C:/repos/autheo-network/launchlegends-aws-terraform-modules/security_group?ref=security_group-v0.1.0"
@@ -84,17 +112,3 @@ module "autheo_alb_sg" {
     },
   ]
 }
-
-
-
-#resource "aws_acm_certificate" "qa_autheo_cert" {
-#  domain_name       = "qautheo.com"
-#  validation_method = "DNS"
-#
-#  options {
-#    certificate_transparency_logging_preference = "ENABLED"
-#    export                                      = "ENABLED"
-#  }
-
-#}
-
