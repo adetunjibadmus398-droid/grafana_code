@@ -22,7 +22,7 @@ module "alb" {
     ex-https = {
       port            = 443
       protocol        = "HTTPS"
-      certificate_arn = "arn:aws:acm:us-east-1:134857759015:certificate/6b234705-260f-4600-9641-7498af67f65c"
+      certificate_arn = "arn:aws:acm:us-east-1:134857759015:certificate/dee6ea4d-baf5-4670-bc7f-0057b943a72a"
 
       forward = {
         target_group_key = "ex-instance"

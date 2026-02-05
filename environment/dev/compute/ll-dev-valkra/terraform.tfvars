@@ -20,13 +20,13 @@ private_subnet_ids = [
 ]
 
 # VPC Endpoints SG (from dev/network/vpc-endpoints)
-vpc_endpoints_security_group_id = "sg-0ea6341e51ff47ad8" # Update with actual SG ID
+vpc_endpoints_security_group_id = "sg-0ea6341e51ff47ad8"
 
 # Domain (DigitalOcean managed)
 domain_name = "valkradev.autheo.com"
 
 # Additional tags
 additional_tags = {
-  Team      = "devops"
+  Team       = "devops"
   CostCenter = "VALKRA001"
 }

@@ -45,12 +45,17 @@ module "valkra" {
   private_subnet_ids              = var.private_subnet_ids
   vpc_endpoints_security_group_id = var.vpc_endpoints_security_group_id
 
+# IP Whitelist - only these IPs can access the ALB
+  alb_allowed_cidrs = [
+    "108.224.110.6/32",   # Yezhen
+  ]
+
   # Domain
   domain_name        = var.domain_name
   frontend_subdomain = "app"
   backend_subdomain  = "api"
 
-  # Containers
+  # Containers - matching docker-compose.yml env var names
   containers = {
     backend = {
       cpu               = 1024
@@ -58,10 +63,26 @@ module "valkra" {
       port              = 3001
       health_check_path = "/health"
       expose_to_alb     = true
-      secrets           = ["MONGODB_URI", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_API_KEY"]
+      # Secrets injected as env vars (names must match what app expects)
+      secrets = [
+        "DATABASE__POSTGRES_URL",  # Maps to /valkra/dev/database-postgres-url
+        "DATABASE__REDIS_URL",     # Maps to /valkra/dev/database-redis-url  
+        "DATABASE__MONGODB_URL",   # Maps to /valkra/dev/database-mongodb-url
+        "JWT_SECRET",
+        "CSRF_SECRET",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "GOOGLE_API_KEY"
+      ]
       environment = {
+        ENVIRONMENT             = "development"
         DEBUG_ENDPOINTS_ENABLED = "true"
-        MAX_REQUEST_BODY_SIZE   = "10485760"
+        MAX_REQUEST_BODY_SIZE   = "104857600"
+        CORS_ALLOWED_ORIGINS    = "https://app.valkradev.autheo.com,https://api.valkradev.autheo.com"
+        LLM_PROVIDERS           = "openai,anthropic,google"
+        ORCHESTRATOR_LLM_PROVIDER = "openai"
+        OPENAI_MODEL            = "gpt-4o"
+        VALKRA_LOG_FORMAT       = "json"
       }
     }
     frontend = {
@@ -71,16 +92,31 @@ module "valkra" {
       health_check_path = "/"
       expose_to_alb     = true
       environment = {
-        NODE_ENV = "production"
+        NODE_ENV             = "production"
+        NEXT_PUBLIC_API_URL  = "https://api.valkradev.autheo.com"
+        BACKEND_URL          = "http://localhost:3001"  # Same EC2 instance
       }
     }
     worker = {
       cpu            = 512
       memory         = 896
-      efs_mount_path = "/app/worker_keys"
-      secrets        = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_API_KEY"]
+      efs_mount_path = "/app/keys"
+      secrets = [
+        "DATABASE__REDIS_URL",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "GOOGLE_API_KEY"
+      ]
       environment = {
-        RUST_LOG = "info"
+        RUST_LOG     = "valkra_worker=info,processing_trace=info"
+        BACKEND_URL  = "http://localhost:3001"  # Same EC2 instance
+        STORAGE_TYPE = "s3"
+        WORKER_ID    = "worker-valkra-dev-01"
+        LLM_PROVIDERS = "openai,anthropic,google"
+        ORCHESTRATOR_LLM_PROVIDER = "openai"
+        OPENAI_MODEL  = "gpt-4o"
+        ANTHROPIC_MODEL = "claude-sonnet-4-20250514"
+        GOOGLE_MODEL  = "gemini-2.5-flash-preview-05-20"
       }
     }
   }
@@ -88,6 +124,7 @@ module "valkra" {
   # EC2/ECS - Dev uses spot instances
   ecs_instance_type          = "t3a.medium"
   ecs_instance_type_fallback = "t3.medium"
+  key_pair_name              = "dev-key"
   ecs_min_size               = 1
   ecs_max_size               = 1
   ecs_desired_size           = 1
