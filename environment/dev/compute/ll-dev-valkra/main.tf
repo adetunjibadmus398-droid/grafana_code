@@ -56,71 +56,75 @@ module "valkra" {
   backend_subdomain  = "api"
 
   # Containers - matching docker-compose.yml env var names
-  containers = {
+containers = {
     backend = {
-      cpu               = 1024
-      memory            = 1792
+      image             = "backend"
       port              = 3001
+      cpu               = 512
+      memory            = 1024
       health_check_path = "/health"
       expose_to_alb     = true
-      # Secrets injected as env vars (names must match what app expects)
-      secrets = [
-        "DATABASE__POSTGRES_URL",  # Maps to /valkra/dev/database-postgres-url
-        "DATABASE__REDIS_URL",     # Maps to /valkra/dev/database-redis-url  
-        "DATABASE__MONGODB_URL",   # Maps to /valkra/dev/database-mongodb-url
-        "JWT_SECRET",
-        "CSRF_SECRET",
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "GOOGLE_API_KEY"
-      ]
+
       environment = {
-        ENVIRONMENT             = "development"
-        DEBUG_ENDPOINTS_ENABLED = "true"
-        MAX_REQUEST_BODY_SIZE   = "104857600"
-        CORS_ALLOWED_ORIGINS    = "https://app.valkradev.autheo.com,https://api.valkradev.autheo.com"
-        LLM_PROVIDERS           = "openai,anthropic,google"
-        ORCHESTRATOR_LLM_PROVIDER = "openai"
-        OPENAI_MODEL            = "gpt-4o"
-        VALKRA_LOG_FORMAT       = "json"
+        SERVER__HOST              = "0.0.0.0"
+        SERVER__PORT              = "3001"
+        S3_REGION                 = "us-east-1"
+        CORS_ALLOWED_ORIGINS      = "https://app.valkradev.autheo.com"
+        MAX_REQUEST_BODY_SIZE     = "104857600"
+        EMAIL__PROVIDER           = "sendgrid"
+        EMAIL__ENABLED            = "true"
+        EMAIL__FROM_EMAIL         = "noreply@valkra.ai"
+        EMAIL__FROM_NAME          = "Valkra"
+        FRONTEND_URL              = "https://app.valkradev.autheo.com"
+        OAUTH_REDIRECT_BASE_URL   = "https://app.valkradev.autheo.com"
+        GITHUB_APP__APP_BASE_URL  = "https://app.valkradev.autheo.com"
+        GITHUB_APP__APP_SLUG      = "valkra-devmode"
+        ENVIRONMENT               = "development"
+        DEBUG_ENDPOINTS_ENABLED   = "false"
+        VALKRA_LOG_FORMAT         = "pretty"
       }
+
+      secrets = []
     }
+
     frontend = {
-      cpu               = 512
-      memory            = 896
+      image             = "frontend"
       port              = 3000
+      cpu               = 256
+      memory            = 512
       health_check_path = "/"
       expose_to_alb     = true
+
       environment = {
-        NODE_ENV             = "production"
-        NEXT_PUBLIC_API_URL  = "https://api.valkradev.autheo.com"
-        BACKEND_URL          = "http://localhost:3001"  # Same EC2 instance
+        NEXT_PUBLIC_DEBUG              = "false"
+        NEXT_PUBLIC_API_URL            = "https://api.valkradev.autheo.com"
+        BACKEND_URL                    = "http://localhost:3001"
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAACNvmFre-juO1ztc"
+        NEXT_PUBLIC_GITHUB_APP_SLUG    = "valkra-devmode"
       }
+
+      secrets = []
     }
+
     worker = {
-      cpu            = 512
-      memory         = 896
-      efs_mount_path = "/app/keys"
-      secrets = [
-        "DATABASE__REDIS_URL",
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "GOOGLE_API_KEY"
-      ]
+      image             = "worker"
+      port              = null
+      cpu               = 512
+      memory            = 1024
+      health_check_path = null
+      expose_to_alb     = false
+
       environment = {
-        RUST_LOG     = "valkra_worker=info,processing_trace=info"
-        BACKEND_URL  = "http://localhost:3001"  # Same EC2 instance
-        STORAGE_TYPE = "s3"
-        WORKER_ID    = "worker-valkra-dev-01"
-        LLM_PROVIDERS = "openai,anthropic,google"
-        ORCHESTRATOR_LLM_PROVIDER = "openai"
-        OPENAI_MODEL  = "gpt-4o"
-        ANTHROPIC_MODEL = "claude-sonnet-4-20250514"
-        GOOGLE_MODEL  = "gemini-2.5-flash-preview-05-20"
+        WORKER_ID                  = "worker-dev-valkra-01"
+        STORAGE_TYPE               = "s3"
+        LLM_PROVIDERS              = "openrouter"
+        ORCHESTRATOR_LLM_PROVIDER  = "openrouter"
+        OPENROUTER_MODEL           = "anthropic/claude-sonnet-4"
       }
+
+      secrets = []
     }
   }
-
   # EC2/ECS - Dev uses spot instances
   ecs_instance_type          = "t3a.medium"
   ecs_instance_type_fallback = "t3.medium"

@@ -1,0 +1,91 @@
+# 1. Clone the easy-rsa repository
+git clone https://github.com/OpenVPN/easy-rsa.git
+cd easy-rsa/easyrsa3
+
+# 2. Initialize a new Public Key Infrastructure (PKI)
+./easyrsa init-pki
+
+# 3. Build a new Certificate Authority (CA).
+# You will be prompted for a Common Name, you can enter your company name.
+./easyrsa build-ca nopass
+
+# 4. Generate the server certificate and key.
+./easyrsa build-server-full vpn1.autheo.com nopass
+
+# 5. Generate a client certificate and key for your employees.
+# You can repeat this step for each user if you want unique certificates.
+./easyrsa build-client-full client1 nopass
+
+# 6. Copy the necessary files to a known directory for Terraform to access.
+# Create a directory named 'certs' alongside your Terraform files.
+mkdir -p ../../certs
+cp pki/ca.crt ../../certs/
+cp pki/issued/vpn01.autheo.com.crt ../../certs/
+cp pki/private/vpn01.autheo.com.key ../../certs/
+cp pki/issued/client1.crt ../../certs/
+cp pki/private/client1.key ../../certs/
+
+Step 3: Deploy with Terraform
+Fill in your vpc_id and private_subnet_ids in a terraform.tfvars file or pass them on the command line.
+
+Run the standard Terraform commands:
+
+Bash
+
+terraform init
+terraform plan
+terraform apply
+
+in command prompt if needed 
+terraform import "aws_ec2_client_vpn_network_association.sg_association[\"subnet-0af057f25b30097a5\"]" cvpn-endpoint-05c79f88fcc736f24,cvpn-assoc-052ed439d73b6506e
+terraform import "aws_ec2_client_vpn_network_association.sg_association[\"subnet-09bd3c3e0753dbfbb\"]" cvpn-endpoint-05c79f88fcc736f24,cvpn-assoc-0fc38670382e245ce
+
+
+Step 4: Configure the VPN Client
+After Terraform successfully creates the resources, you need to provide a configuration file to your employees.
+
+Download Configuration:
+
+Navigate to the VPC service in your AWS Console.
+
+In the left menu, go to Client VPN Endpoints.
+
+Select the endpoint we just created (Company-Client-VPN).
+
+Click the "Download Client Configuration" button. This will save a file named downloaded-client-config.ovpn.
+
+Modify the Configuration File:
+
+Open downloaded-client-config.ovpn in a text editor.
+
+Find the line that looks like remote cvpn-endpoint-xxxxxxxx.prod.clientvpn.us-east-1.amazonaws.com 443.
+
+You need to prepend a random string to the DNS name. Run terraform output terraform output vpn_dns_prefix  to get the string Terraform generated. Your new line will look like this:
+remote **your_random_string_here**.cvpn-endpoint-xxxxxxxx.prod.clientvpn.us-east-1.amazonaws.com 443
+
+At the end of the file, add the contents of the client certificate and key you generated in Step 1.
+
+# ... end of original downloaded file ...
+
+<cert>
+-----BEGIN CERTIFICATE-----
+(Paste content of client1.crt here)
+-----END CERTIFICATE-----
+</cert>
+
+<key>
+-----BEGIN PRIVATE KEY-----
+(Paste content of client1.key here)
+-----END PRIVATE KEY-----
+</key>
+Distribute and Connect:
+
+Save the modified .ovpn file and securely distribute it to your employees.
+
+Have them download and install the AWS Client VPN for Desktop from the official AWS page.
+
+They can then import the .ovpn file into the client and connect. Once connected, they will be able to access resources in your private subnets using their private IP addresses.
+
+
+Create client route
+aws ec2 create-client-vpn-route --client-vpn-endpoint-id cvpn-endpoint-05c79f88fcc736f24 --destination-cidr-block 10.12.0.0/22 --target-vpc-subnet-id local --description "Local client communication"

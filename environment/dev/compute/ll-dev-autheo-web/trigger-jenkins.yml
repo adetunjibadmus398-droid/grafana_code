@@ -1,0 +1,44 @@
+# name: Trigger autheo-website Jenkins Job
+ 
+# on:
+#   push:
+#     branches:
+#       - dev # Adjust this to the branch you want to monitor
+ 
+# jobs:
+#   trigger_jenkins_job:
+#     runs-on: self-hosted # Use your self-hosted runner
+#     steps:
+#       - name: Trigger autheo-website Jenkins Job
+#         run: |
+#           JENKINS_URL="http://${{ secrets.JENKINS_HOST_OR_IP }}:${{ secrets.JENKINS_PORT }}"
+#           curl -X POST "${JENKINS_URL}/job/autheo-website/buildWithParameters?token=${{ secrets.JENKINS_JOB_AUTH_TOKEN }}" \
+#           --user "${{ secrets.JENKINS_USER }}:${{ secrets.JENKINS_API_TOKEN }}" \
+#           -H "Content-Type: application/json"
+
+
+
+
+
+
+name: Trigger autheo-website Jenkins Job
+
+on:
+  push:
+    branches:
+      - dev # Adjust this to the branch you want to monitor
+
+jobs:
+  trigger_jenkins:
+    runs-on: self-hosted # Use your self-hosted runner
+    steps:
+      - name: Trigger autheo-website Jenkins Job
+        env: # 
+          JENKINS_URL: http://10.10.1.234:8080 # Jenkins private IP and port
+          JENKINS_JOB_NAME: autheo-website
+          JENKINS_USERNAME: wkhan # Jenkins user with API token permissions
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }} # Stored as a GitHub Secret
+        run: | 
+          curl -X POST \
+          --user "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" \
+          "${JENKINS_URL}/job/${JENKINS_JOB_NAME}/build?token=${{ secrets.JENKINS_JOB_AUTH_TOKEN }}"
