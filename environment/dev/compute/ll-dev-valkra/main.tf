@@ -48,6 +48,12 @@ module "valkra" {
 # IP Whitelist - only these IPs can access the ALB
   alb_allowed_cidrs = [
     "108.224.110.6/32",   # Yezhen
+    "143.44.165.233/32",   # Jonathan
+    "192.30.252.0/22",    # Git Webhook
+    "185.199.108.0/22",   # Git Webhook
+    "140.82.112.0/20",    # Git Webhook
+    "143.55.64.0/20"      # Git Webhook
+
   ]
 
   # Domain

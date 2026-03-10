@@ -9,7 +9,7 @@ aws_region   = "us-east-1"
 # SNS Configuration
 # Option 1: Create new SNS topic
 create_sns_topic    = true
-sns_email_endpoints = ["wkhan@launchlegends.io"]
+sns_email_endpoints = ["wkhan@launchlegends.io", "support@autheo.com" ]
 
 # Option 2: Use existing SNS topic
 # create_sns_topic = false
