@@ -49,7 +49,7 @@ module "valkra" {
   alb_allowed_cidrs = [
     "108.224.110.6/32",   # Yezhen
     "206.112.130.138/32", # Yezhen Travel
-    "143.44.165.233/32",  # Jonathan
+    "143.44.165.164/32",  # Jonathan
     "171.49.139.42/32",   # Tushar
     "192.30.252.0/22",    # Git Webhook
     "185.199.108.0/22",   # Git Webhook
