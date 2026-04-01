@@ -20,3 +20,4 @@ crash.*.log
 *.exe
 certs*
 certs/*
+certs\cl*
