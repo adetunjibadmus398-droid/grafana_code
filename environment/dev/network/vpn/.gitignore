@@ -19,3 +19,4 @@ crash.*.log
 *.swo
 *.exe
 certs*
+certs/*
