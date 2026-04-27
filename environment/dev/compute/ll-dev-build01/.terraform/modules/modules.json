@@ -1,1 +1,0 @@
-{"Modules":[{"Key":"","Source":"","Dir":"."},{"Key":"build01_ec2_sg","Source":"C:/repos/autheo-network/launchlegends-aws-terraform-modules/security_group?ref=security_group-v0.1.0","Dir":".terraform/modules/build01_ec2_sg"},{"Key":"ec2_instance","Source":"C:/repos/autheo-network/launchlegends-aws-terraform-modules/ec2?ref=ec2-v0.1.0","Dir":".terraform/modules/ec2_instance"}]}

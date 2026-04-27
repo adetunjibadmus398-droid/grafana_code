@@ -1,0 +1,6 @@
+*.hcl
+*.txt
+*.log
+*.tfstate
+*.tfstate.*
+.terraform/
