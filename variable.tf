@@ -3,5 +3,10 @@ variable "aws_region" {
 }
 
 variable "instance_type" {
-  default = "t3.medium"
+  default = "t3.large"
+}
+
+variable "subnet_id" {
+  description = "Subnet where the monitoring EC2 will be deployed"
+  type        = string
 }

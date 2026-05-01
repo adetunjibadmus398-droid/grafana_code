@@ -1,5 +1,6 @@
 *.hcl
 *.txt
+*.md
 *.log
 *.tfstate
 *.tfstate.*
